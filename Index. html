@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FUASK Exam Tracker</title>
+
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:20px;
+}
+
+h1,h2{
+    text-align:center;
+}
+
+.card{
+    background:#222;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #444;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#333;
+}
+
+#clock{
+    font-size:30px;
+    color:#00ff88;
+    text-align:center;
+}
+
+#countdown{
+    font-size:25px;
+    color:gold;
+    text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<h1>FUASK Exam Tracker</h1>
+
+<div class="card">
+    <h2>Live Clock</h2>
+    <div id="clock"></div>
+</div>
+
+<div class="card">
+    <h2>Next Exam</h2>
+    <h3 id="nextExam">Loading...</h3>
+    <div id="countdown"></div>
+</div>
+
+<div class="card">
+    <h2>Exam Timetable</h2>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Course</th>
+            <th>Time</th>
+        </tr>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+const exams = [
+{date:"2026-06-22T08:30:00",course:"PHY 102",time:"8:30 AM"},
+{date:"2026-06-22T14:00:00",course:"PHY 108",time:"2:00 PM"},
+{date:"2026-06-23T08:30:00",course:"GST 112",time:"8:30 AM"},
+{date:"2026-06-25T08:30:00",course:"MTH 102",time:"8:30 AM"},
+{date:"2026-06-26T08:30:00",course:"COS 102",time:"8:30 AM"},
+{date:"2026-06-29T08:30:00",course:"CHM 102",time:"8:30 AM"},
+{date:"2026-06-30T08:30:00",course:"STA 112",time:"8:30 AM"},
+{date:"2026-07-01T08:30:00",course:"BIO 102",time:"8:30 AM"},
+{date:"2026-07-02T08:30:00",course:"PHY 104",time:"8:30 AM"},
+{date:"2026-07-03T08:30:00",course:"ESG 104",time:"8:30 AM"}
+];
+
+function updateClock(){
+    document.getElementById("clock").innerHTML =
+    new Date().toLocaleTimeString();
+}
+
+function updateExam(){
+
+    const now = new Date();
+
+    const next = exams.find(
+        exam => new Date(exam.date) > now
+    );
+
+    if(!next){
+        document.getElementById("nextExam").innerHTML =
+        "All Exams Completed 🎉";
+        return;
+    }
+
+    document.getElementById("nextExam").innerHTML =
+    next.course + " (" + next.time + ")";
+
+    const diff =
+    new Date(next.date).getTime() - now.getTime();
+
+    const days =
+    Math.floor(diff/(1000*60*60*24));
+
+    const hours =
+    Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+
+    const mins =
+    Math.floor((diff%(1000*60*60))/(1000*60));
+
+    const secs =
+    Math.floor((diff%(1000*60))/1000);
+
+    document.getElementById("countdown").innerHTML =
+    days+"d "+hours+"h "+mins+"m "+secs+"s";
+}
+
+function loadTable(){
+
+    let html = "";
+
+    exams.forEach(exam=>{
+
+        html += `
+        <tr>
+            <td>${exam.date.split("T")[0]}</td>
+            <td>${exam.course}</td>
+            <td>${exam.time}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("tableBody").innerHTML =
+    html;
+}
+
+loadTable();
+updateClock();
+updateExam();
+
+setInterval(updateClock,1000);
+setInterval(updateExam,1000);
+
+</script>
+
+</body>
+</html>
